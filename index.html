@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zama Idea Forge</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+
+        header h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .submission-form, .ideas-gallery {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .submission-form h2, .ideas-gallery h2 {
+            color: #4a5568;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #4a5568;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .filters {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 8px 16px;
+            border: 2px solid #e2e8f0;
+            background: white;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .filter-btn.active, .filter-btn:hover {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .idea-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: transform 0.2s;
+        }
+
+        .idea-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .idea-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+
+        .idea-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 5px;
+        }
+
+        .idea-category {
+            display: inline-block;
+            padding: 4px 12px;
+            background: #667eea;
+            color: white;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .idea-description {
+            color: #4a5568;
+            margin-bottom: 10px;
+        }
+
+        .idea-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+            color: #718096;
+        }
+
+        .vote-btn {
+            background: none;
+            border: none;
+            color: #cbd5e0;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: color 0.3s;
+        }
+
+        .vote-btn:hover, .vote-btn.active {
+            color: #667eea;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 15% auto;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+            position: relative;
+        }
+
+        .close {
+            position: absolute;
+            right: 15px;
+            top: 15px;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            padding: 12px 24px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 15px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #718096;
+        }
+
+        .error {
+            background: #fed7d7;
+            color: #c53030;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .success {
+            background: #c6f6d5;
+            color: #2d784d;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-lightbulb"></i> Zama Idea Forge</h1>
+            <p>Share your ideas to help shape the future of fully homomorphic encryption</p>
+        </header>
+
+        <div class="main-content">
+            <!-- Idea Submission Form -->
+            <section class="submission-form">
+                <h2>Submit Your Idea</h2>
+                <form id="ideaForm">
+                    <div class="form-group">
+                        <label for="title">Idea Title *</label>
+                        <input type="text" id="title" name="title" required placeholder="A clear, concise title for your idea">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="category">Category *</label>
+                        <select id="category" name="category" required>
+                            <option value="">Select a category</option>
+                            <option value="cryptography">Cryptography & Algorithms</option>
+                            <option value="tooling">Developer Tooling</option>
+                            <option value="documentation">Documentation</option>
+                            <option value="community">Community & Education</option>
+                            <option value="integration">Integration & APIs</option>
+                            <option value="performance">Performance Optimization</option>
+                            <option value="security">Security Enhancements</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="description">Detailed Description *</label>
+                        <textarea id="description" name="description" required rows="6" placeholder="Describe your idea in detail. What problem does it solve? How would it benefit the Zama ecosystem?"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="motivation">Motivation *</label>
+                        <textarea id="motivation" name="motivation" required rows="3" placeholder="Why is this idea important for Zama and the FHE community?"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="implementation">Implementation Notes (Optional)</label>
+                        <textarea id="implementation" name="implementation" rows="4" placeholder="Any technical details, potential implementation approaches, or considerations..."></textarea>
+                    </div>
+
+                    <button type="submit" class="submit-btn">
+                        <i class="fas fa-paper-plane"></i> Submit Idea
+                    </button>
+                </form>
+            </section>
+
+            <!-- Ideas Gallery -->
+            <section class="ideas-gallery">
+                <h2>Community Ideas</h2>
+                <div class="filters">
+                    <button class="filter-btn active" data-filter="all">All</button>
+                    <button class="filter-btn" data-filter="cryptography">Cryptography</button>
+                    <button class="filter-btn" data-filter="tooling">Tooling</button>
+                    <button class="filter-btn" data-filter="community">Community</button>
+                </div>
+                <div id="ideasList" class="ideas-list">
+                    <div class="loading">
+                        <i class="fas fa-spinner fa-spin"></i> Loading ideas...
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Success Modal -->
+        <div id="successModal" class="modal">
+            <div class="modal-content">
+                <span class="close">&times;</span>
+                <h3><i class="fas fa-check-circle"></i> Idea Submitted!</h3>
+                <p>Thank you for contributing to Zama! Your idea has been submitted and will be reviewed by the community.</p>
+                <button id="viewIssue" class="btn-primary">View on GitHub</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration - Update these with your repository details
+        const GITHUB_OWNER = 'zama-ai'; // Change to your GitHub username or organization
+        const GITHUB_REPO = 'zama-idea-hub'; // Change to your repository name
+        const GITHUB_TOKEN = ''; // Leave empty for public repos, or use a fine-grained token
+
+        class IdeaHub {
+            constructor() {
+                this.ideas = [];
+                this.currentFilter = 'all';
+                this.init();
+            }
+
+            init() {
+                this.bindEvents();
+                this.loadIdeas();
+            }
+
+            bindEvents() {
+                // Form submission
+                document.getElementById('ideaForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.submitIdea();
+                });
+
+                // Filter buttons
+                document.querySelectorAll('.filter-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        this.setFilter(e.target.dataset.filter);
+                    });
+                });
+
+                // Modal close
+                document.querySelector('.close').addEventListener('click', () => {
+                    this.closeModal();
+                });
+
+                // View issue button
+                document.getElementById('viewIssue').addEventListener('click', () => {
+                    this.closeModal();
+                    document.getElementById('ideaForm').reset();
+                });
+
+                // Close modal when clicking outside
+                window.addEventListener('click', (e) => {
+                    const modal = document.getElementById('successModal');
+                    if (e.target === modal) {
+                        this.closeModal();
+                    }
+                });
+            }
+
+            async loadIdeas() {
+                try {
+                    const issues = await this.fetchGitHubIssues();
+                    this.ideas = issues.map(issue => ({
+                        id: issue.number,
+                        title: issue.title,
+                        description: this.extractDescription(issue.body),
+                        category: this.extractCategory(issue.labels),
+                        votes: issue.reactions['+1'] || 0,
+                        url: issue.html_url,
+                        created: new Date(issue.created_at).toLocaleDateString(),
+                        author: issue.user.login
+                    }));
+                    
+                    this.renderIdeas();
+                } catch (error) {
+                    this.showError('Failed to load ideas. Make sure the repository exists and is public.');
+                    console.error('Error loading ideas:', error);
+                }
+            }
+
+            async fetchGitHubIssues() {
+                const url = https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/issues?labels=idea&state=all;
+                
+                const response = await fetch(url, {
+                    headers: {
+                        'Accept': 'application/vnd.github.v3+json',
+                        ...(GITHUB_TOKEN && { 'Authorization': token ${GITHUB_TOKEN} })
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error(GitHub API error: ${response.status});
+                }
+
+                return await response.json();
+            }
+
+            extractDescription(body) {
+                if (!body) return 'No description provided.';
+                // Extract the description part (before the first markdown heading)
+                const match = body.match(/(.*?)(?=#|\n#|$)/s);
+                return match ? match[1].trim() : body.substring(0, 200) + '...';
+            }
+
+            extractCategory(labels) {
+                const categoryLabels = labels.map(label => label.name);
+                const categories = ['cryptography', 'tooling', 'documentation', 'community', 'integration', 'performance', 'security'];
+                
+                for (const category of categories) {
+                    if (categoryLabels.includes(category)) {
+                        return category;
+                    }
+                }
+                return 'other';
+            }
+
+            async submitIdea() {
+                const formData = new FormData(document.getElementById('ideaForm'));
+                const idea = {
+                    title: formData.get('title'),
+                    category: formData.get('category'),
+                    description: formData.get('description'),
+                    motivation: formData.get('motivation'),
+                    implementation: formData.get('implementation')
+                };
+
+                try {
+                    const issueUrl = await this.createGitHubIssue(idea);
+                    this.showSuccess(issueUrl);
+                    this.loadIdeas(); // Reload ideas to show the new one
+                } catch (error) {
+                    this.showError('Failed to submit idea. Please try again later.');
+                    console.error('Error submitting idea:', error);
+                }
+            }
+
+            async createGitHubIssue(idea) {
+                const body = `
+${idea.description}
+
+## Motivation
+${idea.motivation}
+
+${idea.implementation ? `## Implementation Notes
+${idea.implementation}` : ''}
+
+---
+Submitted via Zama Idea Forge
+                `.trim();
+
+                const issueData = {
+                    title: idea.title,
+                    body: body,
+                    labels: ['idea', idea.category]
+                };
+
+                const url = https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/issues;
+                
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/vnd.github.v3+json',
+                        ...(GITHUB_TOKEN && { 'Authorization': token ${GITHUB_TOKEN} })
+                    },
+                    body: JSON.stringify(issueData)
+                });
+
+                if (!response.ok) {
+                    throw new Error(GitHub API error: ${response.status});
+                }
+
+                const result = await response.json();
+                return result.html_url;
+            }
+
+            setFilter(filter) {
+                this.currentFilter = filter;
+                
+                // Update active button
+                document.querySelectorAll('.filter-btn').forEach(btn => {
+                    btn.classList.toggle('active', btn.dataset.filter === filter);
+                });
+
+                this.renderIdeas();
+            }
+
+            renderIdeas() {
+                const container = document.getElementById('ideasList');
+                const filteredIdeas = this.currentFilter === 'all' 
+                    ? this.ideas 
+                    : this.ideas.filter(idea => idea.category === this.currentFilter);
+
+                if (filteredIdeas.length === 0) {
+                    container.innerHTML = '<div class="loading">No ideas found. Be the first to submit one!</div>';
+                    return;
+                }
+
+                container.innerHTML = filteredIdeas.map(idea => `
+                    <div class="idea-card" data-category="${idea.category}">
+                        <div class="idea-header">
+                            <div>
+                                <div class="idea-title">${this.escapeHtml(idea.title)}</div>
+                                <span class="idea-category">${this.formatCategory(idea.category)}</span>
+                            </div>
+                        </div>
+                        <div class="idea-description">${this.escapeHtml(idea.description.substring(0, 200))}...</div>
+                        <div class="idea-meta">
+                            <span>By ${idea.author} • ${idea.created}</span>
+                            <button class="vote-btn ${idea.votes > 0 ? 'active' : ''}" onclick="window.open('${idea.url}', '_blank')">
+                                <i class="fas fa-thumbs-up"></i> ${idea.votes}
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            formatCategory(category) {
+                const categoryMap = {
+                    cryptography: 'Cryptography',
+                    tooling: 'Tooling',
+                    documentation: 'Documentation',
+                    community: 'Community',
+                    integration: 'Integration',
+                    performance: 'Performance',
+                    security: 'Security',
+                    other: 'Other'
+                };
+                return categoryMap[category] || category;
+            }
+
+            showSuccess(issueUrl) {
+                const modal = document.getElementById('successModal');
+                const viewButton = document.getElementById('viewIssue');
+                
+                viewButton.onclick = () => window.open(issueUrl, '_blank');
+                modal.style.display = 'block';
+            }
+
+            closeModal() {
+                document.getElementById('successModal').style.display = 'none';
+            }
+
+            showError(message) {
+                const container = document.getElementById('ideasList');
+                container.innerHTML = <div class="error">${message}</div>;
+            }
+
+            escapeHtml(unsafe) {
+                return unsafe
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;")
+                    .replace(/'/g, "&#039;");
+            }
+        }
+
+        // Initialize the application when the page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            new IdeaHub();
+        });
+
+        // Fallback demo data if GitHub API fails
+        const demoIdeas = [
+            {
+                id: 1,
+                title: "Improved TFHE-rs Documentation with Examples",
+                description: "Create comprehensive documentation with real-world use cases and code examples for TFHE-rs to lower the learning curve for new developers.",
+                category: "documentation",
+                votes: 15,
+                url: "#",
+                created: "2024-01-15",
+                author: "community_member"
+            },
+            {
+                id: 2,
+                title: "Web-based FHE Playground",
+                description: "Build an interactive web playground where developers can experiment with FHE operations without local setup.",
+                category: "tooling",
+                votes: 23,
+                url: "#",
+                created: "2024-01-10",
+                author: "fhe_enthusiast"
+            }
+        ];
+    </script>
+</body>
+</html>
